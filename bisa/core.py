@@ -234,6 +234,7 @@ def _finish(order, kind, key, name, ctx, res, history):
            "ai": sorted(set(ctx.used)), "notes": ctx.notes}
     store.append_jsonl("jobs.jsonl", row)
     store.save_json("last.json", {"order": order, "out": ctx.rel(ctx.out)})
+    export_state()
     store.REPORTS.mkdir(exist_ok=True)
     rows = store.read_jsonl("jobs.jsonl")[-30:]  # 폰 앱이 읽는 최근 결과 목록
     (store.REPORTS / "index.json").write_text(json.dumps(list(reversed(rows)), ensure_ascii=False, indent=1), encoding="utf-8")
@@ -258,6 +259,7 @@ def add_agent(name, role, keywords=()):
         spec = agents.create(name, role, keywords)
     except ValueError as e:
         return str(e)
+    export_state()
     return f"✅ AI 팀원 @{spec['name']} 추가 ({spec['title']}) · 맡는 오더 단어: {', '.join(spec['keywords']) or '없음 → @이름 으로 호출'}"
 
 
@@ -274,16 +276,38 @@ def add_plugin(key):
     return f"✅ 새 기능 틀: plugins/{k}.py → KEYWORDS·run() 만 고치면 오더로 바로 실행"
 
 
-def feedback(text, redo=True):
-    """피드백 → 선호로 영구 저장(모든 다음 작업에 반영) + 마지막 오더를 그 피드백대로 다시 만든다."""
+def feedback(text, redo=True, order=None):
+    """피드백 → 선호로 영구 저장(모든 다음 작업에 반영) + 고른 오더(없으면 마지막 오더)를 그 피드백대로 다시 만든다."""
     f = store.DATA / "prefs.md"
     store.DATA.mkdir(exist_ok=True)
     old = f.read_text(encoding="utf-8") if f.exists() else "# 사장님 선호 (비서가 매번 반영)\n"
     f.write_text(old.rstrip() + f"\n- ({store.today()}) {text.strip()}\n", encoding="utf-8")
-    last = store.load_json("last.json", {})
-    if not (redo and last.get("order")):
+    order = order or store.load_json("last.json", {}).get("order")
+    if not (redo and order):
+        export_state()
         return "✅ 기억했어요 — 다음 작업부터 반영"
-    return "✅ 기억했어요 → 마지막 오더 다시 만듦\n" + execute(last["order"], feedback=f"- {text.strip()}")
+    return "✅ 기억했어요 → 다시 만듦\n" + execute(order, feedback=f"- {text.strip()}")
+
+
+def export_state(write=True):
+    """앱 화면용 상태: 기능·팀원(평균 점수)·교훈·선호·AI 연결 → reports/state.json (폰 페이지가 읽음)."""
+    def avg(n):
+        a, rows = agents.score(n)
+        return round(a, 1) if a is not None else None
+    st = {"updated": store.ts(),
+          "abilities": [{"key": k, "name": getattr(m, "NAME", k), "desc": getattr(m, "DESC", ""),
+                         "keywords": list(getattr(m, "KEYWORDS", {}))[:6]} for k, m in registry().items()],
+          "agents": [{"name": n, "title": s.get("title", ""), "keywords": s.get("keywords") or [], "version": s.get("version", 1),
+                      "web": bool({"web", "web_search"} & set(s.get("tools") or [])), "avg": avg(n),
+                      "system": (s.get("system") or "")[:300]} for n, s in agents.all_agents().items()],
+          "lessons": (store.DATA / "lessons.md").read_text(encoding="utf-8")[-2000:] if (store.DATA / "lessons.md").exists() else "",
+          "prefs": (store.DATA / "prefs.md").read_text(encoding="utf-8")[-2000:] if (store.DATA / "prefs.md").exists() else "",
+          "ai": [{"name": p, "free": bool(c.get("free")), "on": ai.available(p), "note": c.get("note", "")}
+                 for p, c in ai.providers().items()]}
+    if write:
+        store.REPORTS.mkdir(exist_ok=True)
+        (store.REPORTS / "state.json").write_text(json.dumps(st, ensure_ascii=False, indent=1), encoding="utf-8")
+    return st
 
 
 LESSON = {"글머리 과다": "슬라이드당 글머리는 3~5줄로 제한", "문장 김": "글머리 한 줄은 40자 안쪽으로 짧게",
@@ -341,6 +365,7 @@ def upgrade():
     rp = store.REPORTS / f"upgrade-{store.today()}.md"
     store.REPORTS.mkdir(exist_ok=True)
     rp.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    export_state()
     return "\n".join(lines)
 
 

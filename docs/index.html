@@ -1,31 +1,421 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AI 비서</title><meta name="theme-color" content="#1F4E79">
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AI 비서</title>
+<meta name="theme-color" content="#1f4e79">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
-:root{--bg:#f6f7fb;--card:#fff;--ink:#1d2433;--sub:#667085;--line:#e4e7ec;--acc:#2e6bd8}
-@media (prefers-color-scheme:dark){:root{--bg:#0f1420;--card:#171e2d;--ink:#e8ecf4;--sub:#98a2b3;--line:#283246;--acc:#6ea0ff}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,sans-serif}
-main{max-width:720px;margin:0 auto;padding:20px 16px 60px}h1{font-size:22px;margin:0}.sub{color:var(--sub);font-size:13px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px}
-textarea{width:100%;min-height:80px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
-button{border:0;border-radius:10px;padding:12px 16px;font:inherit;font-weight:600;background:var(--acc);color:#fff;width:100%;margin-top:10px}
-.chip{display:inline-block;margin:6px 6px 0 0;padding:5px 10px;border:1px solid var(--line);border-radius:99px;font-size:13px;color:var(--acc);cursor:pointer}
-.job{border-top:1px solid var(--line);padding:10px 0;font-size:14px}.job:first-child{border-top:0}a{color:var(--acc)}.mini{font-size:12px;color:var(--sub)}
-</style></head><body><main>
-<h1>🤵 AI 비서</h1><div class="sub">오더를 보내면 깃허브가 대신 일하고, 결과 링크가 이슈 댓글로 와요 (1~5분).</div>
-<div class="card"><textarea id="o" placeholder="예) 중학생 대상 광합성 강의 PPT 8장 만들어줘"></textarea>
-<div id="chips"></div><button onclick="go()">오더 보내기</button>
-<div class="mini" style="margin-top:8px">버튼을 누르면 깃허브 이슈 화면이 열려요 → 초록색 <b>Create</b>만 누르면 끝.</div></div>
-<div class="card"><b>최근 결과</b><div id="list" class="mini">불러오는 중…</div></div>
-</main><script>
-const owner=location.hostname.split(".")[0], repo=location.pathname.split("/")[1]||"ai-secretary";
-const base=`https://github.com/${owner}/${repo}`;
-const ex=["인공지능 윤리 강의 PPT 10장","광합성 강의 조사자료 정리","벚꽃길 사진 2장",'feedback "글씨 더 크게"'];
-chips.innerHTML=ex.map(e=>`<span class="chip" onclick='o.value=${JSON.stringify(e)}'>${e.replace(/</g,"&lt;")}</span>`).join("");
-function go(){const t=o.value.trim();if(!t)return;location.href=`${base}/issues/new?title=${encodeURIComponent("비서: "+t)}`}
-const esc=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-fetch(`https://raw.githubusercontent.com/${owner}/${repo}/main/reports/index.json?t=${Date.now()}`).then(r=>r.ok?r.json():Promise.reject())
-.then(rows=>{list.innerHTML=rows.slice(0,15).map(r=>`<div class="job"><b>${esc(r.name)}</b> ${esc(r.order)}${r.score!=null?` · ${r.score}점`:""}<br>`+
- (r.files||[]).slice(0,4).map(f=>`<a href="${base}/blob/main/${encodeURI(f)}">📄 ${esc(f.split("/").pop())}</a>`).join(" · ")+`</div>`).join("")||"아직 없음"})
-.catch(()=>{list.innerHTML=`<a href="${base}/tree/main/output">결과 폴더 열기</a> (비공개 저장소는 깃허브 로그인 필요)`});
-</script></body></html>
+:root{--bg:#f4f6fa;--card:#fff;--soft:#eef2f8;--ink:#152033;--sub:#5d6880;--line:#e1e6ef;--pri:#1f4e79;--pri2:#2e75b6;--pri-ink:#fff;
+--ok:#16803c;--okbg:#e7f6ec;--mid:#1d64c2;--midbg:#e8f0fc;--warn:#b45309;--warnbg:#fdf1e2;--bad:#c2410c;--badbg:#fde9e1;--shadow:0 1px 2px rgba(16,24,40,.06),0 4px 14px rgba(16,24,40,.05)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0c1220;--card:#141c2c;--soft:#1b2538;--ink:#e7ecf5;--sub:#9aa6bd;--line:#26324a;--pri:#4f8ad8;--pri2:#7aa9ec;
+--ok:#4cc77e;--okbg:#14301f;--mid:#7aa9ec;--midbg:#16294a;--warn:#f0a54a;--warnbg:#38260f;--bad:#ff8a5c;--badbg:#3a1d12;--shadow:none}}
+:root[data-theme=dark]{--bg:#0c1220;--card:#141c2c;--soft:#1b2538;--ink:#e7ecf5;--sub:#9aa6bd;--line:#26324a;--pri:#4f8ad8;--pri2:#7aa9ec;
+--ok:#4cc77e;--okbg:#14301f;--mid:#7aa9ec;--midbg:#16294a;--warn:#f0a54a;--warnbg:#38260f;--bad:#ff8a5c;--badbg:#3a1d12;--shadow:none}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.6 "Pretendard Variable",Pretendard,system-ui,-apple-system,"Malgun Gothic",sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--pri2)}
+.app{display:flex;min-height:100vh}
+.side{width:232px;flex:none;padding:22px 16px;border-right:1px solid var(--line);background:var(--card);position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:6px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;margin:0 6px 16px}
+.brand .logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--pri),var(--pri2));display:grid;place-items:center;font-size:18px}
+.nav{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;border:0;background:none;cursor:pointer;text-align:left;font-weight:600;color:var(--sub)}
+.nav:hover{background:var(--soft)}.nav.on{background:var(--soft);color:var(--ink)}.nav .ic{font-size:17px;width:22px;text-align:center}
+.nav .cnt{margin-left:auto;background:var(--pri);color:var(--pri-ink);border-radius:99px;font-size:11px;padding:0 7px;line-height:18px}
+.conn{margin-top:auto;font-size:12px;color:var(--sub);padding:10px 12px;border-radius:10px;background:var(--soft);line-height:1.45}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--sub);margin-right:6px;vertical-align:1px}.dot.on{background:var(--ok)}.dot.wait{background:var(--warn)}
+main{flex:1;min-width:0;padding:28px 32px 96px}
+.wrap{max-width:900px;margin:0 auto}
+.top{display:none}
+h1{font-size:24px;margin:0 0 4px;letter-spacing:-.02em}h2{font-size:17px;margin:28px 0 10px;letter-spacing:-.01em}
+.lead{color:var(--sub);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow)}
+.tpls{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:14px}
+.tpl{border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:14px 12px;cursor:pointer;text-align:left;transition:.15s}
+.tpl:hover{border-color:var(--pri2)}.tpl.on{border-color:var(--pri);background:var(--soft);box-shadow:0 0 0 3px color-mix(in srgb,var(--pri) 18%,transparent)}
+.tpl .e{font-size:22px}.tpl b{display:block;margin-top:6px;font-size:14px}.tpl small{color:var(--sub);font-size:12px;line-height:1.4;display:block}
+.field{margin-bottom:14px}.field>label{display:block;font-size:13px;font-weight:700;color:var(--sub);margin-bottom:6px}
+.in{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);outline:none}
+.in:focus{border-color:var(--pri2);box-shadow:0 0 0 3px color-mix(in srgb,var(--pri2) 20%,transparent)}
+textarea.in{min-height:110px;resize:vertical;line-height:1.55}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.seg{display:inline-flex;background:var(--soft);border-radius:12px;padding:4px;gap:4px;flex-wrap:wrap}
+.seg button{border:0;background:none;padding:8px 14px;border-radius:9px;cursor:pointer;font-weight:600;color:var(--sub)}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+.range{display:flex;align-items:center;gap:12px}.range input{flex:1;accent-color:var(--pri)}.range b{min-width:44px;text-align:right}
+.tog{display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none}
+.tog i{width:44px;height:26px;border-radius:99px;background:var(--line);position:relative;transition:.15s;flex:none}
+.tog i:after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.15s}
+.tog.on i{background:var(--pri)}.tog.on i:after{left:21px}
+.preview{margin:4px 0 14px;padding:12px 14px;border-radius:12px;background:var(--soft);font-size:14px}
+.preview span{display:block;font-size:12px;color:var(--sub);font-weight:700;margin-bottom:2px}
+.btn{border:0;border-radius:12px;padding:11px 16px;font-weight:700;cursor:pointer;background:var(--soft);color:var(--ink);display:inline-flex;align-items:center;gap:8px;justify-content:center}
+.btn:hover{filter:brightness(.97)}.btn.pri{background:var(--pri);color:var(--pri-ink)}.btn.big{width:100%;padding:14px;font-size:16px}
+.btn:disabled{opacity:.45;cursor:not-allowed}.btn.sm{padding:7px 12px;font-size:13px;border-radius:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{font-size:12px;padding:3px 9px;border-radius:99px;background:var(--soft);color:var(--sub);border:0}
+button.chip{cursor:pointer}button.chip:hover{color:var(--ink)}
+.live{display:flex;flex-direction:column;gap:10px}
+.job{display:flex;gap:12px;align-items:flex-start}
+.job .ji{width:40px;height:40px;border-radius:12px;background:var(--soft);display:grid;place-items:center;font-size:19px;flex:none}
+.job .jb{flex:1;min-width:0}.job .jt{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.job .jm{font-size:12px;color:var(--sub)}
+.bar{height:6px;border-radius:99px;background:var(--soft);overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--pri),var(--pri2));transition:width .6s}
+.bar.run i{animation:pulse 1.4s ease-in-out infinite}@keyframes pulse{50%{opacity:.55}}
+.steps{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.steps span{font-size:12px;color:var(--sub)}.steps span.on{color:var(--ink);font-weight:700}.steps span.ok{color:var(--ok)}
+.pre{white-space:pre-wrap;font-size:13px;background:var(--soft);border-radius:10px;padding:10px 12px;margin-top:8px;max-height:220px;overflow:auto}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.list{display:flex;flex-direction:column;gap:10px}
+.item{display:flex;gap:14px;align-items:center;cursor:pointer;padding:14px 16px}
+.item:hover{border-color:var(--pri2)}
+.item .ji{width:44px;height:44px;border-radius:12px;background:var(--soft);display:grid;place-items:center;font-size:21px;flex:none}
+.item .t{font-weight:700;line-height:1.4}.item .m{font-size:12px;color:var(--sub);margin-top:2px}
+.score{font-size:12px;font-weight:800;padding:3px 9px;border-radius:99px;white-space:nowrap}
+.s-hi{background:var(--okbg);color:var(--ok)}.s-mid{background:var(--midbg);color:var(--mid)}.s-lo{background:var(--warnbg);color:var(--warn)}
+.empty{text-align:center;color:var(--sub);padding:34px 16px}.empty .e{font-size:34px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.mini{font-size:12px;color:var(--sub)}
+.tm{display:flex;flex-direction:column;gap:8px}.tm .h{display:flex;align-items:center;gap:8px}.tm .h b{font-size:15px}
+.tm details summary{cursor:pointer;font-size:12px;color:var(--sub)}
+.ai-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}.ai-row:first-child{border-top:0}
+.ai-row .n{font-weight:700;min-width:92px}
+.sheet{position:fixed;inset:0;background:rgba(8,12,22,.45);display:none;z-index:50}
+.sheet.open{display:block}
+.panel{position:absolute;right:0;top:0;bottom:0;width:min(720px,100%);background:var(--bg);overflow:auto;padding:22px 24px 60px;box-shadow:-10px 0 30px rgba(0,0,0,.18)}
+.panel .close{position:sticky;top:0;float:right;border:0;background:var(--card);width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:18px;box-shadow:var(--shadow)}
+.imgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.imgs a{display:block;border-radius:12px;overflow:hidden;background:var(--soft);aspect-ratio:16/10}
+.imgs img{width:100%;height:100%;object-fit:cover;display:block}
+.files{display:flex;flex-wrap:wrap;gap:8px}
+.tabs2{display:flex;gap:6px;border-bottom:1px solid var(--line);margin:18px 0 12px;overflow-x:auto}
+.tabs2 button{border:0;background:none;padding:10px 12px;font-weight:700;color:var(--sub);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+.tabs2 button.on{color:var(--ink);border-color:var(--pri)}
+.md{line-height:1.7}.md h1{font-size:20px}.md h2{font-size:17px;margin:20px 0 8px}.md h3{font-size:15px;margin:16px 0 6px}
+.md table{border-collapse:collapse;width:100%;font-size:13px;margin:8px 0;display:block;overflow-x:auto}.md td,.md th{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.md th{background:var(--soft)}.md code{background:var(--soft);padding:1px 5px;border-radius:5px;font-size:13px}.md blockquote{margin:8px 0;padding:6px 12px;border-left:3px solid var(--line);color:var(--sub)}
+.md sup{color:var(--pri2);font-size:11px}.md ul{padding-left:20px}
+.slide{border:1px solid var(--line);border-radius:14px;background:var(--card);margin-bottom:10px;overflow:hidden}
+.slide .sh{display:flex;gap:10px;align-items:center;padding:10px 14px;background:var(--pri);color:#fff;font-weight:700}
+.slide .no{background:rgba(255,255,255,.2);border-radius:8px;padding:0 8px;font-size:12px}
+.slide ul{margin:10px 0;padding:0 16px 0 34px}.slide .say{margin:0 14px 12px;padding:10px 12px;border-radius:10px;background:var(--soft);font-size:13px;color:var(--sub)}
+.issues li{margin:2px 0}
+.note{padding:12px 14px;border-radius:12px;background:var(--warnbg);color:var(--warn);font-size:13px;margin-top:12px}
+.note.info{background:var(--midbg);color:var(--mid)}
+.steps-guide{counter-reset:s;list-style:none;padding:0;margin:0}.steps-guide li{counter-increment:s;position:relative;padding:0 0 12px 34px}
+.steps-guide li:before{content:counter(s);position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:50%;background:var(--pri);color:#fff;font-size:12px;display:grid;place-items:center;font-weight:800}
+.toast{pointer-events:none;position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:12px;font-weight:600;opacity:0;transition:.25s;z-index:60;max-width:calc(100% - 32px);text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.hide{display:none!important}
+@media (max-width:900px){
+ .side{display:none}.top{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+ .top .brand{margin:0;font-size:17px}.top .conn{margin:0 0 0 auto;padding:5px 10px;font-size:11px;background:var(--soft)}
+ main{padding:18px 16px 100px}.tpls{grid-template-columns:repeat(3,1fr)}.tpl{padding:12px 10px}.tpl small{display:none}
+ .bottom{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:30}
+ .bottom .nav{flex:1;flex-direction:column;gap:2px;padding:6px 0;font-size:11px;align-items:center;position:relative}.bottom .nav .ic{font-size:20px}
+ .bottom .nav .cnt{position:absolute;top:2px;right:calc(50% - 22px)}
+ .panel{padding:18px 16px 60px}.row2{grid-template-columns:1fr}h1{font-size:21px}.toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+}
+@media (min-width:901px){.bottom{display:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><div class="logo">🤵</div>AI 비서</div>
+    <div id="sidenav"></div>
+    <div class="conn" id="conn-side">연결 확인 중…</div>
+  </aside>
+  <div style="flex:1;min-width:0">
+    <div class="top"><div class="brand"><div class="logo">🤵</div>AI 비서</div><div class="conn" id="conn-top">…</div></div>
+    <main><div class="wrap">
+
+      <section data-tab="order">
+        <h1>무엇을 만들까요?</h1>
+        <p class="lead">종류를 고르고 내용만 적으면, 비서가 알맞은 기능과 AI 팀원에게 맡겨 처리해요.</p>
+        <div class="tpls" id="tpls"></div>
+        <div class="card">
+          <div id="fields"></div>
+          <div class="preview"><span>비서에게 보낼 오더</span><div id="op">—</div></div>
+          <button class="btn pri big" id="send">오더 보내기</button>
+          <div class="mini" id="send-hint" style="margin-top:8px;text-align:center"></div>
+        </div>
+        <h2>진행 중인 작업</h2>
+        <div class="live" id="live"></div>
+      </section>
+
+      <section data-tab="results" class="hide">
+        <h1>결과</h1>
+        <p class="lead">만든 PPT·조사자료·이미지를 바로 보고, 고칠 점을 적으면 다시 만들어요.</p>
+        <div class="filters" id="filters"></div>
+        <div class="list" id="list"></div>
+      </section>
+
+      <section data-tab="team" class="hide">
+        <h1>팀 관리</h1>
+        <p class="lead">오더에 맞는 기능이나 팀원이 자동으로 일을 맡아요. 팀원은 직접 추가할 수 있어요.</p>
+        <h2>기능</h2><div class="grid" id="abilities"></div>
+        <h2>AI 팀원</h2><div class="grid" id="agents"></div>
+        <h2>팀원 추가</h2>
+        <div class="card">
+          <div class="row2">
+            <div class="field"><label>영문 이름</label><input class="in" id="an" placeholder="예) estimator"></div>
+            <div class="field"><label>맡을 오더 단어 (띄어쓰기로 구분)</label><input class="in" id="ak" placeholder="예) 견적 단가"></div>
+          </div>
+          <div class="field"><label>역할</label><input class="in" id="ar" placeholder="예) 전기공사 견적서를 작성하는 전문가"></div>
+          <button class="btn pri" id="add-agent">팀원 추가</button>
+        </div>
+        <h2>비서가 배운 것</h2>
+        <div class="row2">
+          <div class="card"><b>사장님 선호</b><div class="md mini" id="prefs"></div></div>
+          <div class="card"><b>스스로 배운 교훈</b><div class="md mini" id="lessons"></div></div>
+        </div>
+        <div style="margin-top:12px"><button class="btn" id="upgrade">🔧 지금 자가 업그레이드</button>
+          <span class="mini">반복된 문제를 교훈으로 정리하고, 에러를 점검하고, 점수가 낮은 팀원 프롬프트를 고쳐요 (매일 자동)</span></div>
+        <h2>AI 연결</h2><div class="card" id="ais"></div>
+      </section>
+
+      <section data-tab="settings" class="hide">
+        <h1>설정</h1>
+        <div id="set-local" class="card hide">
+          <b>💻 내 PC 앱에 연결됨</b>
+          <p class="mini">결과는 이 컴퓨터의 <code>output/</code> 폴더에 저장돼요. 폰에서 쓰려면 PC에서 <code>python -m bisa app --lan</code> 을 실행하고 화면에 나온 주소로 접속하세요.</p>
+          <p class="mini">AI 키는 앱 폴더의 <code>.env</code> 파일에 넣어요 (<code>.env.example</code> 참고). 무료 <code>GEMINI_API_KEY</code> 하나만 있어도 품질이 크게 좋아져요.</p>
+        </div>
+        <div id="set-gh" class="hide">
+          <div class="card">
+            <b>🔗 깃허브 연결</b>
+            <p class="mini">토큰을 넣으면 이 화면에서 바로 오더를 보내고 진행 상황을 볼 수 있어요. 토큰은 이 기기에만 저장돼요.</p>
+            <div class="row2">
+              <div class="field"><label>저장소 (아이디/이름)</label><input class="in" id="repo-in" placeholder="아이디/저장소"></div>
+              <div class="field"><label>깃허브 토큰</label><input class="in" id="tok-in" type="password" placeholder="github_pat_…" autocomplete="off"></div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" id="save-gh">저장하고 연결 확인</button><button class="btn" id="clear-gh">토큰 지우기</button></div>
+            <div id="gh-msg" class="note info hide"></div>
+          </div>
+          <h2>처음 한 번만</h2>
+          <div class="card"><ol class="steps-guide">
+            <li><a id="lnk-token" target="_blank" rel="noopener" href="https://github.com/settings/personal-access-tokens/new">토큰 만들기</a> → Repository access: <b>Only select</b> → 이 저장소 선택 → Permissions: <b>Actions: Read and write</b>, <b>Contents: Read</b> → Generate → 위 칸에 붙여넣기</li>
+            <li><a id="lnk-secret" target="_blank" rel="noopener" href="#">AI 키 넣기</a> → New repository secret → 이름 <code>GEMINI_API_KEY</code> (무료: <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>)</li>
+            <li>토큰 없이도 오더는 보낼 수 있어요 — 깃허브 이슈 화면이 열리면 <b>Create</b>만 누르면 돼요</li>
+          </ol></div>
+        </div>
+        <h2>화면</h2>
+        <div class="card"><div class="seg" id="theme-seg"></div></div>
+      </section>
+
+    </div></main>
+  </div>
+</div>
+<nav class="bottom" id="bottomnav"></nav>
+<div class="sheet" id="sheet"><div class="panel" id="panel"></div></div>
+<div class="toast" id="toast"></div>
+<script>
+"use strict";
+const $=s=>document.querySelector(s), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const LS={get:(k,d)=>{try{const v=localStorage.getItem("bisa."+k);return v==null?d:JSON.parse(v)}catch{return d}},set:(k,v)=>{try{localStorage.setItem("bisa."+k,JSON.stringify(v))}catch{}}};
+const encPath=p=>p.split("/").map(encodeURIComponent).join("/");
+const q=s=>String(s).replace(/"/g,"”");
+const KEY=new URLSearchParams(location.search).get("key")||"";const qk=()=>KEY?`?key=${encodeURIComponent(KEY)}`:"";
+const ICON={lecture:"📊",research:"🔎",image:"🎨",agent:"👤",plan:"🧭"};
+const S={mode:null,history:[],state:null,jobs:[],filter:"all",tpl:LS.get("tpl","ppt"),vals:{},blobs:{}};
+let G={owner:"",repo:"",token:"",branch:"main"};
+
+// ───────── 탭 ─────────
+const TABS=[["order","✍️","오더"],["results","📁","결과"],["team","👥","팀"],["settings","⚙️","설정"]];
+function navHTML(){return TABS.map(([k,i,n])=>`<button class="nav" data-go="${k}"><span class="ic">${i}</span><span>${n}</span>${k==="order"?'<span class="cnt hide" data-cnt></span>':""}</button>`).join("")}
+$("#sidenav").innerHTML=navHTML();$("#bottomnav").innerHTML=navHTML();
+function go(t){LS.set("tab",t);document.querySelectorAll("section[data-tab]").forEach(s=>s.classList.toggle("hide",s.dataset.tab!==t));
+ document.querySelectorAll("[data-go]").forEach(b=>b.classList.toggle("on",b.dataset.go===t));window.scrollTo(0,0)}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)go(b.dataset.go)});
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),3200)}
+
+// ───────── 테마 ─────────
+function theme(v){LS.set("theme",v);if(v==="auto")document.documentElement.removeAttribute("data-theme");else document.documentElement.dataset.theme=v;
+ $("#theme-seg").innerHTML=[["auto","자동"],["light","밝게"],["dark","어둡게"]].map(([k,n])=>`<button class="${k===v?"on":""}" data-theme-set="${k}">${n}</button>`).join("")}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-theme-set]");if(b)theme(b.dataset.themeSet)});theme(LS.get("theme","auto"));
+
+// ───────── 오더 양식 ─────────
+const AUD=["일반","초등학생","중학생","고등학생","대학생","직장인","신입사원","어르신"];
+const TPL={
+ ppt:{e:"📊",n:"PPT 강의",d:"조사·슬라이드·이미지·대본",f:[{k:"topic",l:"강의 주제",t:"text",ph:"예) 광합성",req:1},{k:"aud",l:"듣는 사람",t:"select",o:AUD},{k:"n",l:"본문 장수",t:"range",min:3,max:20,v:10,u:"장"},{k:"img",l:"AI 이미지 넣기",t:"tog",v:true}],
+  b:v=>`${v.aud&&v.aud!=="일반"?v.aud+" 대상 ":""}${v.topic} 강의 PPT ${v.n}장 만들어줘${v.img?"":" 이미지 없이"}`},
+ research:{e:"🔎",n:"조사자료",d:"위키·논문·웹 출처 정리",f:[{k:"topic",l:"조사할 주제",t:"text",ph:"예) 기후변화와 탄소중립",req:1},{k:"aud",l:"누구를 위한 자료",t:"select",o:AUD}],
+  b:v=>`${v.aud&&v.aud!=="일반"?v.aud+" 대상 ":""}${v.topic} 강의 조사자료 정리해줘`},
+ image:{e:"🎨",n:"사진·이미지",d:"무료 AI 이미지 생성",f:[{k:"desc",l:"무엇을 만들까요",t:"text",ph:"예) 봄 벚꽃길을 걷는 사람",req:1},{k:"style",l:"스타일",t:"seg",o:["사진","일러스트"]},{k:"ratio",l:"비율",t:"seg",o:["정사각","가로","세로"]},{k:"n",l:"장수",t:"range",min:1,max:4,v:1,u:"장"}],
+  b:v=>`${v.desc} ${v.style} ${v.n}장${v.ratio==="가로"?" 가로로":v.ratio==="세로"?" 세로로":""}`},
+ doc:{e:"✍️",n:"문서 작성",d:"메일·회의록·보고서",f:[{k:"kind",l:"문서 종류",t:"seg",o:["이메일","회의록","보고서","기획서","안내문","블로그 원고"]},{k:"body",l:"내용·메모",t:"area",ph:"핵심 내용이나 메모를 그대로 적어 주세요",req:1}],
+  b:v=>`${v.kind} 작성해줘: ${v.body}`},
+ free:{e:"💬",n:"자유 오더",d:"무엇이든 · @팀원 지정",f:[{k:"body",l:"오더",t:"area",ph:"예) 다음 주 워크숍 준비 계획 세워줘\n예) @researcher 전기차 충전기 가격 비교",req:1}],b:v=>v.body}
+};
+function renderTpls(){$("#tpls").innerHTML=Object.entries(TPL).map(([k,t])=>`<button class="tpl ${k===S.tpl?"on":""}" data-tpl="${k}"><div class="e">${t.e}</div><b>${t.n}</b><small>${t.d}</small></button>`).join("")}
+function fieldHTML(f){const v=S.vals[f.k];const lab=f.l?`<label>${f.l}</label>`:"";
+ if(f.t==="text")return`<div class="field">${lab}<input class="in" data-f="${f.k}" placeholder="${esc(f.ph||"")}" value="${esc(v||"")}"></div>`;
+ if(f.t==="area")return`<div class="field">${lab}<textarea class="in" data-f="${f.k}" placeholder="${esc(f.ph||"")}">${esc(v||"")}</textarea>${S.tpl==="free"?`<div class="chips" id="mentions" style="margin-top:8px"></div>`:""}</div>`;
+ if(f.t==="select")return`<div class="field">${lab}<select class="in" data-f="${f.k}">${f.o.map(o=>`<option ${o===v?"selected":""}>${o}</option>`).join("")}</select></div>`;
+ if(f.t==="seg")return`<div class="field">${lab}<div class="seg">${f.o.map(o=>`<button type="button" class="${o===v?"on":""}" data-seg="${f.k}" data-v="${esc(o)}">${o}</button>`).join("")}</div></div>`;
+ if(f.t==="range")return`<div class="field">${lab}<div class="range"><input type="range" min="${f.min}" max="${f.max}" value="${v}" data-f="${f.k}"><b>${v}${f.u}</b></div></div>`;
+ if(f.t==="tog")return`<div class="field"><div class="tog ${v?"on":""}" data-tog="${f.k}"><i></i><span>${f.l}</span></div></div>`;return""}
+function renderFields(){const t=TPL[S.tpl];t.f.forEach(f=>{if(S.vals[f.k]===undefined)S.vals[f.k]=f.v!==undefined?f.v:(f.o?f.o[0]:"")});
+ const groups=[];let i=0;while(i<t.f.length){const f=t.f[i],n=t.f[i+1];if(["select","range"].includes(f.t)&&n&&["select","range","tog"].includes(n.t)){groups.push(`<div class="row2">${fieldHTML(f)}${fieldHTML(n)}</div>`);i+=2}else{groups.push(fieldHTML(f));i++}}
+ $("#fields").innerHTML=groups.join("");renderMentions();updatePreview()}
+function renderMentions(){const m=$("#mentions");if(!m||!S.state)return;m.innerHTML=`<span class="mini" style="align-self:center">팀원 지정:</span>`+(S.state.agents||[]).map(a=>`<button class="chip" data-mention="${esc(a.name)}">@${esc(a.name)} ${esc(a.title)}</button>`).join("")}
+function orderText(){const t=TPL[S.tpl];if(t.f.some(f=>f.req&&!String(S.vals[f.k]||"").trim()))return"";return t.b(S.vals).replace(/\s+/g," ").trim()}
+function updatePreview(){const o=orderText();$("#op").textContent=o||"— 내용을 적으면 여기에 오더가 만들어져요";$("#send").disabled=!o}
+document.addEventListener("click",e=>{let b;
+ if(b=e.target.closest("[data-tpl]")){S.tpl=b.dataset.tpl;LS.set("tpl",S.tpl);renderTpls();renderFields()}
+ else if(b=e.target.closest("[data-seg]")){S.vals[b.dataset.seg]=b.dataset.v;renderFields()}
+ else if(b=e.target.closest("[data-tog]")){S.vals[b.dataset.tog]=!S.vals[b.dataset.tog];renderFields()}
+ else if(b=e.target.closest("[data-mention]")){const ta=document.querySelector('[data-f="body"]');S.vals.body=`@${b.dataset.mention} `+String(S.vals.body||"").replace(/^@\w+\s*/,"");ta.value=S.vals.body;ta.focus();updatePreview()}});
+document.addEventListener("input",e=>{const el=e.target.closest("[data-f]");if(!el)return;const f=TPL[S.tpl].f.find(x=>x.k===el.dataset.f);
+ S.vals[el.dataset.f]=f.t==="range"?+el.value:el.value;if(f.t==="range")el.nextElementSibling.textContent=el.value+f.u;updatePreview()});
+$("#send").onclick=async()=>{const o=orderText();if(!o)return;$("#send").disabled=true;try{await API.order(o);
+ TPL[S.tpl].f.forEach(f=>{if(f.req)S.vals[f.k]=""});renderFields()}catch(e){toast("보내기 실패: "+e.message)}finally{updatePreview()}};
+
+// ───────── 마크다운 (안전: 먼저 이스케이프) ─────────
+function inline(t){return t.replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\[(\d+)\]/g,"<sup>[$1]</sup>")
+ .replace(/(https?:\/\/[^\s<)|]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>')}
+function md(src){const L=esc(src||"").split("\n");let h="",list="",tb=[];
+ const fl=()=>{if(list){h+=`</${list}>`;list=""}if(tb.length){h+="<table>"+tb.map((r,i)=>"<tr>"+r.map(c=>i?`<td>${inline(c)}</td>`:`<th>${inline(c)}</th>`).join("")+"</tr>").join("")+"</table>";tb=[]}};
+ for(const raw of L){const l=raw.trimEnd();let m;
+  if(/^\s*\|/.test(l)){if(list){h+=`</${list}>`;list=""}const cells=l.trim().replace(/^\||\|$/g,"").split("|").map(c=>c.trim());if(!cells.every(c=>/^:?-{2,}:?$/.test(c)))tb.push(cells);continue}
+  if(tb.length)fl();
+  if(m=l.match(/^(#{1,4})\s+(.*)/)){fl();const n=Math.min(m[1].length+1,4);h+=`<h${n}>${inline(m[2])}</h${n}>`}
+  else if(m=l.match(/^\s*[-*•]\s+(.*)/)){if(list!=="ul"){fl();h+="<ul>";list="ul"}h+=`<li>${inline(m[1])}</li>`}
+  else if(m=l.match(/^\s*\d+[.)]\s+(.*)/)){if(list!=="ol"){fl();h+="<ol>";list="ol"}h+=`<li>${inline(m[1])}</li>`}
+  else if(m=l.match(/^&gt;\s?(.*)/)){fl();h+=`<blockquote>${inline(m[1])}</blockquote>`}
+  else if(!l.trim())fl();else{fl();h+=`<p>${inline(l)}</p>`}}
+ fl();return h}
+function slidesView(src){const parts=(src||"").split(/\n(?=## )/);const head=parts.shift();
+ return parts.map(p=>{const lines=p.split("\n");const title=lines.shift().replace(/^##\s*/,"");const m=title.match(/^(\d+)\.\s*(.*)/);
+  const bul=lines.filter(l=>/^\s*-\s/.test(l)).map(l=>`<li>${inline(esc(l.replace(/^\s*-\s*/,"")))}</li>`).join("");
+  const say=lines.filter(l=>l.startsWith("🎤")).map(l=>esc(l.replace(/^🎤\s*/,""))).join(" ");
+  return`<div class="slide"><div class="sh"><span class="no">${m?m[1]:"•"}</span>${esc(m?m[2]:title)}</div>${bul?`<ul>${bul}</ul>`:""}${say?`<div class="say">🎤 ${say}</div>`:""}</div>`}).join("")}
+
+// ───────── 연결: 내 PC 앱 / 깃허브 ─────────
+const Local={
+ async refresh(){const d=await (await fetch("/api/state"+qk())).json();S.history=d.history||[];S.state=d.state;
+  S.jobs=(d.jobs||[]).filter(j=>j.status!=="done"||Date.now()-Date.parse(j.started||0)<9e4).map(j=>({title:j.order||j.text||j.kind,kind:j.kind,status:j.status,result:j.result}))},
+ async post(u,b){const r=await fetch(u+qk(),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)});if(!r.ok)throw Error((await r.json()).error||r.status);return r.json()},
+ async order(o){await this.post("/api/order",{text:o});toast("🚀 오더를 받았어요");go("order");tick()},
+ async redo(order,fb){await this.post("/api/feedback",{text:fb,order});toast("🔁 피드백 반영해서 다시 만들어요");closeSheet();go("order");tick()},
+ async addAgent(n,r,k){const d=await this.post("/api/agent",{name:n,role:r,keywords:k});toast(d.result);tick()},
+ async upgrade(){await this.post("/api/upgrade",{});toast("🔧 자가 업그레이드 시작");go("order");tick()},
+ url:async p=>`/files/${encPath(p)}${qk()}`,
+ async text(p){const r=await fetch(`/files/${encPath(p)}${qk()}`);return r.ok?r.text():""}};
+const GH={
+ api(path,o={}){const h={"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28",...(o.headers||{})};if(G.token)h.Authorization="Bearer "+G.token;
+  return fetch("https://api.github.com"+path,{...o,headers:h})},
+ async file(p){if(G.token){const r=await this.api(`/repos/${G.owner}/${G.repo}/contents/${encPath(p)}?ref=${G.branch}`,{headers:{Accept:"application/vnd.github.raw"}});return r}
+  return fetch(`https://raw.githubusercontent.com/${G.owner}/${G.repo}/${G.branch}/${encPath(p)}?t=${Date.now()}`)},
+ async json(p,d){try{const r=await this.file(p);return r.ok?await r.json():d}catch{return d}},
+ async refresh(){if(!G.owner)return;S.history=await this.json("reports/index.json",[]);S.state=await this.json("reports/state.json",null)||S.state;await this.poll()},
+ async dispatch(o){if(!G.token){window.open(`https://github.com/${G.owner}/${G.repo}/issues/new?title=${encodeURIComponent("비서: "+o)}`,"_blank");
+   toast("깃허브 이슈 화면에서 Create 를 누르면 시작돼요 (토큰을 넣으면 이 화면에서 바로)");return}
+  const r=await this.api(`/repos/${G.owner}/${G.repo}/actions/workflows/bisa.yml/dispatches`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({ref:G.branch,inputs:{order:o}})});
+  if(r.status!==204)throw Error(r.status===403||r.status===404?"토큰 권한 확인 (Actions: Read and write)":"HTTP "+r.status);
+  const p=LS.get("pending",[]);p.unshift({title:o,t0:Date.now(),run:null,status:"queued"});LS.set("pending",p.slice(0,10));toast("🚀 깃허브에서 작업을 시작해요 (1~5분)");go("order");tick()},
+ order(o){return this.dispatch(o)},redo(order,fb){closeSheet();return this.dispatch(`redo "${q(order)}" "${q(fb)}"`)},
+ addAgent(n,r,k){return this.dispatch(`add ${n} "${q(r)}" ${k}`)},upgrade(){return this.dispatch("upgrade")},
+ async poll(){let p=LS.get("pending",[]);if(!p.length||!G.token){S.jobs=p.map(j=>({...j,kind:"gh"}));return}
+  let runs=null;
+  for(const j of p){if(j.status==="completed")continue;
+   if(!j.run){runs=runs||(await (await this.api(`/repos/${G.owner}/${G.repo}/actions/workflows/bisa.yml/runs?per_page=15&event=workflow_dispatch`)).json()).workflow_runs||[];
+    const used=new Set(p.map(x=>x.run));const hit=runs.filter(r=>!used.has(r.id)&&Date.parse(r.created_at)>=j.t0-9e4&&(r.display_title||"").includes(j.title.slice(0,18))).pop();
+    if(hit){j.run=hit.id;j.url=hit.html_url}else if(Date.now()-j.t0>6e5){j.status="completed";j.conclusion="lost"}continue}
+   const run=await (await this.api(`/repos/${G.owner}/${G.repo}/actions/runs/${j.run}`)).json();j.status=run.status;j.conclusion=run.conclusion;
+   if(run.status!=="completed"){const jobs=(await (await this.api(`/repos/${G.owner}/${G.repo}/actions/runs/${j.run}/jobs`)).json()).jobs||[];j.steps=(jobs[0]?.steps||[]).map(s=>({n:s.name,s:s.status,c:s.conclusion}))}
+   else{j.done=Date.now();toast(run.conclusion==="success"?"✅ 완료! 결과 탭에서 확인하세요":"⚠️ 실패 — 진행 카드의 기록을 확인하세요");setTimeout(()=>this.refresh().then(renderAll),4000)}}
+  p=p.filter(j=>j.status!=="completed"||Date.now()-(j.done||j.t0)<12e4);LS.set("pending",p);S.jobs=p.map(j=>({...j,kind:"gh"}))},
+ async url(p){if(S.blobs[p])return S.blobs[p];const r=await this.file(p);if(!r.ok)return"";return S.blobs[p]=URL.createObjectURL(await r.blob())},
+ async text(p){const r=await this.file(p);return r.ok?r.text():""}};
+let API=GH;
+
+function ghLoad(){const host=location.hostname.endsWith("github.io");const def=host?{owner:location.hostname.split(".")[0],repo:location.pathname.split("/")[1]||""}:{owner:"",repo:""};
+ const sv=LS.get("gh",{});G={owner:sv.owner||def.owner,repo:sv.repo||def.repo,token:sv.token||"",branch:sv.branch||"main"};
+ $("#repo-in").value=G.owner?`${G.owner}/${G.repo}`:"";$("#tok-in").value=G.token?"••••••••":"";
+ if(G.owner)$("#lnk-secret").href=`https://github.com/${G.owner}/${G.repo}/settings/secrets/actions`}
+$("#save-gh").onclick=async()=>{const [o,r]=$("#repo-in").value.trim().split("/");const t=$("#tok-in").value.trim();const msg=$("#gh-msg");
+ G.owner=o||"";G.repo=r||"";if(t&&!t.startsWith("•"))G.token=t;msg.classList.remove("hide");msg.textContent="확인 중…";
+ try{const res=await GH.api(`/repos/${G.owner}/${G.repo}`);const d=await res.json();if(!res.ok)throw Error(d.message||res.status);G.branch=d.default_branch||"main";
+  LS.set("gh",G);msg.className="note info";msg.textContent=`✅ ${d.full_name} 연결됨`+(G.token?(d.permissions?.push||d.permissions?.admin?" · 오더 보내기 가능":" · 토큰 권한을 확인하세요"):" · 토큰이 없어서 오더는 이슈 화면으로 보내요");ghLoad();await GH.refresh();renderAll()}
+ catch(e){msg.className="note";msg.textContent="연결 실패: "+e.message+" — 저장소 이름과 토큰을 확인하세요"}};
+$("#clear-gh").onclick=()=>{G.token="";LS.set("gh",G);ghLoad();toast("토큰을 지웠어요");renderAll()};
+
+// ───────── 화면 그리기 ─────────
+function scoreBadge(s){if(s==null)return"";return`<span class="score ${s>=90?"s-hi":s>=75?"s-mid":"s-lo"}">${s}점</span>`}
+const when=ts=>{const d=new Date(ts);return isNaN(d)?"":`${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`};
+function icon(r){return ICON[r.key]||ICON[r.kind]||"📄"}
+function renderConn(){let t;if(S.mode==="local")t=`<span class="dot on"></span>내 PC 앱`;else if(!G.owner)t=`<span class="dot wait"></span>설정에서 저장소 연결`;
+ else t=`<span class="dot ${G.token?"on":"wait"}"></span>${esc(G.owner)}/${esc(G.repo)}${G.token?"":" · 토큰 없음"}`;
+ $("#conn-side").innerHTML=t+(S.mode==="gh"?`<div class="mini" style="margin-top:4px">깃허브 실행 모드</div>`:"");$("#conn-top").innerHTML=t;
+ $("#send-hint").textContent=S.mode==="local"?"이 컴퓨터에서 바로 실행돼요":G.token?"깃허브에서 실행돼요 · 보통 1~5분":"깃허브 이슈 화면이 열리면 Create 를 눌러 주세요 · 설정에서 토큰을 넣으면 더 편해요";
+ $("#set-local").classList.toggle("hide",S.mode!=="local");$("#set-gh").classList.toggle("hide",S.mode!=="gh")}
+function renderLive(){const L=S.jobs;document.querySelectorAll("[data-cnt]").forEach(c=>{const n=L.filter(j=>!["done","completed","error"].includes(j.status)).length;c.textContent=n;c.classList.toggle("hide",!n)});
+ if(!L.length){$("#live").innerHTML=`<div class="card empty"><div class="e">☕</div>진행 중인 작업이 없어요</div>`;return}
+ $("#live").innerHTML=L.map(j=>{const done=["done","completed"].includes(j.status)&&j.conclusion!=="failure"&&j.conclusion!=="lost";const err=j.status==="error"||["failure","lost","cancelled"].includes(j.conclusion);
+  let pct=j.status==="queued"?12:done||err?100:55,steps="";
+  if(j.steps&&j.steps.length){const k=j.steps.filter(s=>s.s==="completed").length;pct=Math.max(10,Math.round(k/j.steps.length*100));
+   const ph=[["준비",s=>/Set up|checkout|python|pip|Run actions/i.test(s.n)],["오더 실행",s=>/오더/.test(s.n)],["결과 저장",s=>/결과|댓글/.test(s.n)]];
+   steps=`<div class="steps">${ph.map(([n,fn])=>{const ss=j.steps.filter(fn);const st=ss.length&&ss.every(s=>s.s==="completed")?"ok":ss.some(s=>s.s==="in_progress")?"on":"";return`<span class="${st}">${st==="ok"?"✓":st==="on"?"●":"○"} ${n}</span>`}).join("")}</div>`}
+  const label=err?"실패":done?"완료":j.status==="queued"?"대기 중":"작업 중";
+  return`<div class="card job"><div class="ji">${err?"⚠️":done?"✅":"⏳"}</div><div class="jb"><div class="jt">${esc(j.title)}</div><div class="jm">${label}${j.url?` · <a href="${esc(j.url)}" target="_blank" rel="noopener">깃허브 기록</a>`:""}</div>
+   <div class="bar ${done||err?"":"run"}"><i style="width:${pct}%"></i></div>${steps}${j.result?`<div class="pre">${esc(j.result)}</div>`:""}
+   ${done?`<button class="btn sm" style="margin-top:8px" data-go="results">결과 보기 →</button>`:""}</div></div>`}).join("")}
+const FIL=[["all","전체"],["lecture","📊 PPT"],["research","🔎 조사"],["image","🎨 이미지"],["agent","👤 팀원"],["plan","🧭 마더"]];
+function renderResults(){$("#filters").innerHTML=FIL.map(([k,n])=>`<button class="btn sm ${S.filter===k?"pri":""}" data-filter="${k}">${n}</button>`).join("");
+ const rows=S.history.filter(r=>S.filter==="all"||r.key===S.filter||r.kind===S.filter);
+ if(!rows.length){$("#list").innerHTML=`<div class="card empty"><div class="e">📭</div>아직 결과가 없어요<br><button class="btn pri sm" style="margin-top:12px" data-go="order">첫 오더 보내기</button></div>`;return}
+ $("#list").innerHTML=rows.map((r,i)=>`<div class="card item" data-open="${S.history.indexOf(r)}"><div class="ji">${icon(r)}</div><div style="flex:1;min-width:0"><div class="t">${esc(r.order)}</div>
+  <div class="m">${when(r.ts)} · ${esc(r.name||r.key||r.kind)} · 파일 ${(r.files||[]).length}개</div></div>${scoreBadge(r.score)}</div>`).join("")}
+document.addEventListener("click",e=>{let b;if(b=e.target.closest("[data-filter]")){S.filter=b.dataset.filter;renderResults()}else if(b=e.target.closest("[data-open]"))openDetail(S.history[+b.dataset.open])});
+function renderTeam(){const st=S.state;if(!st){["#abilities","#agents"].forEach(s=>$(s).innerHTML=`<div class="mini">첫 작업 후에 표시돼요</div>`);return}
+ $("#abilities").innerHTML=st.abilities.map(a=>`<div class="card tm"><div class="h"><b>${esc(a.name)}</b><span class="chip">@${esc(a.key)}</span></div><div class="mini">${esc(a.desc)}</div><div class="chips">${a.keywords.map(k=>`<span class="chip">${esc(k)}</span>`).join("")}</div></div>`).join("");
+ $("#agents").innerHTML=st.agents.map(a=>`<div class="card tm"><div class="h"><b>@${esc(a.name)}</b>${a.avg!=null?scoreBadge(Math.round(a.avg*10)):""}<span class="mini" style="margin-left:auto">v${a.version}${a.web?" · 🌐 검색":""}</span></div>
+  <div>${esc(a.title)}</div><div class="chips">${a.keywords.map(k=>`<span class="chip">${esc(k)}</span>`).join("")||'<span class="mini">@이름으로 직접 호출</span>'}</div><details><summary>역할 프롬프트</summary><div class="mini">${esc(a.system)}</div></details></div>`).join("");
+ $("#prefs").innerHTML=md(st.prefs.replace(/^#.*\n/,""))||"아직 없어요 — 결과에 피드백을 남기면 여기에 쌓여요";
+ $("#lessons").innerHTML=md(st.lessons.replace(/^#.*\n/,""))||"아직 없어요 — 자가 검수에서 반복된 문제가 규칙으로 쌓여요";
+ $("#ais").innerHTML=st.ai.map(a=>`<div class="ai-row"><span class="dot ${a.on?"on":""}"></span><span class="n">${esc(a.name)}</span><span class="chip">${a.free?"무료":"유료"}</span><span class="mini">${esc(a.note)}</span></div>`).join("")
+  +`<div class="mini" style="margin-top:8px">${S.mode==="gh"?"마지막 실행 때 기준 · 키는 깃허브 Secrets 에 넣어요":"키는 앱 폴더의 .env 에 넣어요"} · 켜진 AI 가 없으면 위키백과 문장으로 만들어요</div>`}
+$("#add-agent").onclick=async()=>{const n=$("#an").value.trim(),r=$("#ar").value.trim(),k=$("#ak").value.trim();
+ if(!/^[a-zA-Z][a-zA-Z0-9_]*$/.test(n)||!r)return toast("영문 이름과 역할을 적어 주세요");try{await API.addAgent(n,r,k);$("#an").value=$("#ar").value=$("#ak").value=""}catch(e){toast("실패: "+e.message)}};
+$("#upgrade").onclick=()=>API.upgrade().catch(e=>toast("실패: "+e.message));
+
+// ───────── 결과 상세 ─────────
+function closeSheet(){$("#sheet").classList.remove("open");document.body.style.overflow=""}
+$("#sheet").addEventListener("click",e=>{if(e.target.id==="sheet"||e.target.closest(".close"))closeSheet()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet()});
+async function openDetail(r){const files=r.files||[];const imgs=files.filter(f=>/\.(png|jpe?g|webp)$/i.test(f));const ppt=files.filter(f=>/\.pptx$/i.test(f));
+ const docs=files.filter(f=>/\.md$/i.test(f));const name=f=>f.split("/").pop();const label=f=>({"script.md":"🎤 강의 대본","research.md":"🔎 조사자료","result.md":"📝 결과"})[name(f)]||"📄 "+name(f);
+ $("#panel").innerHTML=`<button class="close" aria-label="닫기">✕</button><div style="display:flex;gap:12px;align-items:center"><div class="ji" style="width:48px;height:48px;border-radius:14px;background:var(--soft);display:grid;place-items:center;font-size:24px">${icon(r)}</div>
+  <div><div class="mini">${esc(r.name||r.key)} · ${when(r.ts)}</div><h1 style="font-size:20px;margin:0">${esc(r.order)}</h1></div></div>
+  <div class="card" style="margin-top:16px"><div style="display:flex;gap:8px;align-items:center;margin-bottom:6px"><b>요약</b>${scoreBadge(r.score)}${(r.rounds||[]).length>1?`<span class="mini">자가 검수 ${r.rounds.join("→")}점으로 고침</span>`:""}</div>
+   <div>${esc(r.summary||"")}</div>${(r.issues||[]).length?`<ul class="issues mini">${r.issues.map(i=>`<li>${esc(i)}</li>`).join("")}</ul>`:""}
+   ${(r.notes||[]).length?`<div class="note">${esc(r.notes[r.notes.length-1])}</div>`:""}<div class="mini" style="margin-top:8px">사용 AI: ${esc((r.ai||[]).join(", ")||"없음(오프라인)")}</div></div>
+  ${ppt.length?`<h2>PPT</h2><div class="files">${ppt.map(f=>`<button class="btn pri" data-dl="${esc(f)}">⬇️ ${esc(name(f))} 받기</button>`).join("")}</div>`:""}
+  ${imgs.length?`<h2>이미지 ${imgs.length}장</h2><div class="imgs" id="imgs">${imgs.map(()=>`<a></a>`).join("")}</div>`:""}
+  ${docs.length?`<div class="tabs2">${docs.map((f,i)=>`<button class="${i?"":"on"}" data-doc="${esc(f)}">${label(f)}</button>`).join("")}</div><div id="doc" class="md mini">불러오는 중…</div>`:""}
+  <h2>고칠 점이 있나요?</h2><div class="card"><textarea class="in" id="fb" placeholder="예) 글씨를 더 크게, 사례를 2개 더, 슬라이드 8장으로"></textarea>
+   <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn pri" id="redo">🔁 이 피드백으로 다시 만들기</button><button class="btn" id="again">같은 오더 한 번 더</button></div>
+   <div class="mini" style="margin-top:6px">피드백은 '사장님 선호'로 기억돼서 다음 작업에도 반영돼요</div></div>`;
+ $("#sheet").classList.add("open");document.body.style.overflow="hidden";$("#panel").scrollTop=0;
+ $("#redo").onclick=()=>{const t=$("#fb").value.trim();if(!t)return toast("고칠 점을 적어 주세요");API.redo(r.order,t).catch(e=>toast("실패: "+e.message))};
+ $("#again").onclick=()=>{closeSheet();API.order(r.order).catch(e=>toast("실패: "+e.message))};
+ imgs.forEach(async(f,i)=>{const u=await API.url(f);const a=document.querySelectorAll("#imgs a")[i];if(a&&u){a.href=u;a.target="_blank";a.innerHTML=`<img src="${esc(u)}" alt="${esc(name(f))}" loading="lazy">`}});
+ if(docs.length)showDoc(docs[0])}
+async function showDoc(f){document.querySelectorAll("[data-doc]").forEach(b=>b.classList.toggle("on",b.dataset.doc===f));const el=$("#doc");el.textContent="불러오는 중…";
+ const t=await API.text(f).catch(()=>"");el.innerHTML=!t?"파일을 못 불러왔어요":f.endsWith("script.md")?slidesView(t):md(t)}
+document.addEventListener("click",async e=>{let b;if(b=e.target.closest("[data-doc]"))showDoc(b.dataset.doc);
+ else if(b=e.target.closest("[data-dl]")){const f=b.dataset.dl;const u=await API.url(f);if(!u)return toast("파일을 못 불러왔어요");const a=document.createElement("a");a.href=u;a.download=f.split("/").pop();document.body.appendChild(a);a.click();a.remove()}});
+
+function renderAll(){renderConn();renderLive();renderResults();renderTeam();renderMentions()}
+let timer;async function tick(){clearTimeout(timer);try{await API.refresh()}catch(e){}renderAll();
+ const busy=S.jobs.some(j=>!["done","completed","error"].includes(j.status));timer=setTimeout(tick,S.mode==="local"?(busy?2500:8000):(busy?6000:60000))}
+
+(async function boot(){renderTpls();renderFields();go(LS.get("tab","order"));
+ try{const r=await fetch("/api/state"+qk(),{cache:"no-store"});if(r.ok&&(await r.clone().json()).mode==="local"){S.mode="local";API=Local}}catch{}
+ if(!S.mode){S.mode="gh";API=GH;ghLoad();if(!G.owner)go("settings")}
+ renderAll();tick()})();
+</script>
+</body>
+</html>

@@ -149,3 +149,11 @@ def test_cli_and_doctor():
     assert "기능" in cli_mod.cli(["list"]) and "사용법" in cli_mod.cli([])
     store.error("x", RuntimeError("Error code: 429 rate limit"))
     assert "무료 한도" in core.doctor()
+
+
+def test_export_state_and_redo():
+    core.execute("광합성 조사자료 정리해줘")
+    st = __import__("json").loads((store.REPORTS / "state.json").read_text(encoding="utf-8"))
+    assert {a["key"] for a in st["abilities"]} >= {"lecture", "research", "image"} and st["agents"]
+    out = cli_mod.cli(['redo "광합성 조사자료 정리해줘" "표를 더 많이"'])
+    assert "다시 만듦" in out and store.read_jsonl("jobs.jsonl")[-1]["order"] == "광합성 조사자료 정리해줘"

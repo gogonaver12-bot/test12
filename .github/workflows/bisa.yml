@@ -57,6 +57,7 @@ jobs:
           elif [ -n "$ORDER_INPUT" ]; then ORDER="$ORDER_INPUT"
           else ORDER="$(printf '%s %s' "${ISSUE_TITLE#비서}" "${ISSUE_BODY:-}" | tr '\r\n' '  ' | sed -e 's/^[[:space:]:：]*//' -e 's/[[:space:]]*$//')"; fi
           python -m bisa "$ORDER" 2>&1 | tee out.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          python -m bisa export >/dev/null || true   # 앱 화면용 상태(팀원·교훈·AI 연결)
       - name: 결과 저장 (커밋)
         if: always()
         run: |

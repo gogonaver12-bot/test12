@@ -14,6 +14,7 @@ HELP = """🤵 AI 비서 사용법
   python -m bisa add 이름 "역할" 단어…   AI 팀원 추가 (그 단어가 든 오더를 맡음)
   python -m bisa plugin 이름        새 기능(코드) 틀 → plugins/
   python -m bisa feedback "고칠 점"  선호로 기억 + 마지막 결과 다시 만듦
+  python -m bisa redo "오더" "고칠 점"  고른 오더를 피드백대로 다시
   python -m bisa upgrade           반복 문제 → 교훈, 에러 점검, 점수 낮은 팀원 프롬프트 개선
   python -m bisa log | doctor | ai  최근 작업 / 에러 원인·해결 / AI 연결 상태
   python -m bisa sessions [출처]    다른 세션·저장소 작업 중 이 앱에 없는 것 찾기
@@ -23,7 +24,7 @@ ACTIONS = {"help": "help", "도움말": "help", "list": "list", "목록": "list"
            "plugin": "plugin", "기능추가": "plugin", "feedback": "feedback", "피드백": "feedback",
            "upgrade": "upgrade", "업그레이드": "upgrade", "log": "log", "기록": "log", "doctor": "doctor", "점검": "doctor",
            "ai": "ai", "sessions": "sessions", "세션": "sessions", "absorb": "absorb", "가져오기": "absorb",
-           "app": "app", "앱": "app"}
+           "app": "app", "앱": "app", "redo": "redo", "다시": "redo", "export": "export"}
 
 
 def cli(words):
@@ -46,6 +47,11 @@ def cli(words):
         return core.add_plugin(rest[0]) if rest else HELP
     if act == "feedback":
         return core.feedback(" ".join(rest)) if rest else '고칠 점을 적어 주세요: feedback "글씨 더 크게"'
+    if act == "redo":
+        return core.feedback(rest[1], order=rest[0]) if len(rest) >= 2 else '형식: redo "오더" "고칠 점"'
+    if act == "export":
+        core.export_state()
+        return "상태 저장: reports/state.json"
     if act == "upgrade":
         return core.upgrade()
     if act == "log":

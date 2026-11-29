@@ -14,13 +14,13 @@ from . import agents, core, store
 
 JOBS = {}
 KEY = secrets.token_urlsafe(8)
-PAGE = (store.ROOT / "bisa" / "app.html")
+PAGE = store.ROOT / "docs" / "index.html"  # PC 앱과 폰 페이지가 같은 화면
 
 
-def _run(jid, kind, text):
+def _run(jid, kind, text, order=None):
     JOBS[jid]["status"] = "running"
     try:
-        out = {"order": lambda: core.execute(text), "feedback": lambda: core.feedback(text),
+        out = {"order": lambda: core.execute(text), "feedback": lambda: core.feedback(text, order=order),
                "upgrade": core.upgrade}[kind]()
         JOBS[jid].update(status="done", result=store.redact(out))
     except Exception as e:
@@ -55,12 +55,9 @@ class H(BaseHTTPRequestHandler):
         if u.path == "/":
             return self._send(200, PAGE.read_bytes(), "text/html; charset=utf-8")
         if u.path == "/api/state":
-            return self._send(200, {"jobs": sorted(JOBS.values(), key=lambda j: j["id"], reverse=True)[:20],
-                                    "history": list(reversed(store.read_jsonl("jobs.jsonl")[-20:])),
-                                    "team": [{"name": n, "title": s.get("title", ""), "keywords": s.get("keywords") or []}
-                                             for n, s in agents.all_agents().items()],
-                                    "abilities": [{"key": k, "name": getattr(m, "NAME", k), "desc": getattr(m, "DESC", "")}
-                                                  for k, m in core.registry().items()]})
+            return self._send(200, {"mode": "local", "jobs": sorted(JOBS.values(), key=lambda j: j["id"], reverse=True)[:20],
+                                    "history": list(reversed(store.read_jsonl("jobs.jsonl")[-40:])),
+                                    "state": core.export_state(write=False)})
         if u.path.startswith("/files/"):
             rel = urllib.parse.unquote(u.path[len("/files/"):])
             f = (store.ROOT / rel).resolve()
@@ -85,8 +82,9 @@ class H(BaseHTTPRequestHandler):
         if kind != "upgrade" and not text:
             return self._send(400, {"error": "내용을 적어 주세요"})
         jid = f"{store.now():%H%M%S}-{len(JOBS) + 1}"
-        JOBS[jid] = {"id": jid, "kind": kind, "text": text, "status": "queued", "result": ""}
-        threading.Thread(target=_run, args=(jid, kind, text), daemon=True).start()
+        JOBS[jid] = {"id": jid, "kind": kind, "text": text, "order": d.get("order") or "", "status": "queued", "result": "",
+                     "started": store.ts()}
+        threading.Thread(target=_run, args=(jid, kind, text, d.get("order")), daemon=True).start()
         self._send(200, {"id": jid})
 
 

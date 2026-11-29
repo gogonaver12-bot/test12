@@ -97,7 +97,7 @@ def run(ctx):
                                     + f"\n\n🎤 {s.get('notes', '')}" for i, s in enumerate(o["slides"], 1))
                       + f"\n\n## 마무리\n" + "\n".join(f"- {x}" for x in o.get("summary", [])) + f"\n\n🎤 {o.get('closing', '')}\n",
                       encoding="utf-8")
-    files = [path, script] + ([ctx.out / "research.md"] if notes else [])
+    files = [path, script] + ([ctx.out / "research.md"] if notes else []) + made  # 이미지도 결과 화면에 미리보기
     if notes:
         (ctx.out / "research.md").write_text(notes, encoding="utf-8")
     return {"summary": f"'{o['title']}' 강의 PPT {len(o['slides']) + 3}장(본문 {len(o['slides'])}) · AI 이미지 {len(made)}장 · "
