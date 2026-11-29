@@ -1,0 +1,25 @@
+[
+ {
+  "ts": "2026-11-29T23:24:12+09:00",
+  "order": "광합성 강의 PPT 5장 만들어줘",
+  "kind": "ability",
+  "key": "lecture",
+  "name": "📊 PPT 강의",
+  "score": 100,
+  "rounds": [
+   100
+  ],
+  "issues": [],
+  "files": [
+   "output/20261129-232410-광합성/광합성.pptx",
+   "output/20261129-232410-광합성/script.md",
+   "output/20261129-232410-광합성/research.md"
+  ],
+  "out": "output/20261129-232410-광합성",
+  "summary": "'광합성' 강의 PPT 8장(본문 5) · AI 이미지 3장 · 출처 4개 · 발표자 노트·대본 포함",
+  "ai": [],
+  "notes": [
+   "AI 연결 실패 → 오프라인 방식 (AI 키가 없어요 → .env 또는 GitHub Secrets 에 GEMINI_API_KEY(무료) 하나만 넣어도 돼요)"
+  ]
+ }
+]
