@@ -54,10 +54,12 @@ def offline_outline(ctx, rows, n):
             break
         sl.append({"title": title, "bullets": b})
     sl.append({"title": "생각해 볼 질문", "bullets": [f"{t}이(가) 왜 중요할까?", "우리 주변의 사례는?", "앞으로 어떻게 바뀔까?"]})
-    for s in sl:
+    views = ["overview concept", "how it works step by step", "real-world example scene", "close-up detail",
+             "people learning together", "future and applications"]
+    for i, s in enumerate(sl):
         s["notes"] = f"이 슬라이드에서는 '{s['title']}'을(를) 설명합니다. " + " ".join(s["bullets"]) + \
                      " 청중에게 경험을 한 번 물어보고 다음으로 넘어갑니다."
-        s["image_prompt"] = f"{en or t}, educational illustration"
+        s["image_prompt"] = f"{en or t}, {views[i % len(views)]}, educational illustration"  # 슬라이드마다 다른 그림
     return {"title": t, "subtitle": "강의 자료", "opening": f"안녕하세요. 오늘은 {t}에 대해 함께 알아보겠습니다.",
             "closing": "오늘 배운 내용을 한 가지씩 실천해 보세요. 감사합니다.",
             "summary": [s["title"] for s in sl[1:5]], "slides": sl[:n]}

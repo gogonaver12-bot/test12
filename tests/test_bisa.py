@@ -58,6 +58,9 @@ def test_lecture_offline_makes_pptx():
     assert all(len(s["notes"]) > 20 for s in slides[2:7])
     assert (pptx.parent / "script.md").exists() and (pptx.parent / "research.md").exists()
     assert (store.REPORTS / "index.json").exists()  # 폰 앱 목록
+    from bisa.abilities import lecture, research
+    o = lecture.offline_outline(core.Ctx("광합성 강의", store.OUTPUT / "z"), ROWS, 5)
+    assert len({s["image_prompt"] for s in o["slides"]}) == len(o["slides"])  # 슬라이드마다 다른 이미지
 
 
 def test_self_fix_loop_uses_feedback(monkeypatch):
