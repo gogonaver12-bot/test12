@@ -16,7 +16,7 @@ PPT 강의 · 강의 조사자료 정리 · 사진/이미지 생성을 기본으
 ## 쓰는 방법 3가지
 ### 1) 휴대폰 (설치 없음)
 - 이 저장소 **Issues → New issue**, 제목을 `비서: 광합성 강의 PPT 8장` 처럼 쓰고 Create → 1~5분 뒤 결과 링크가 댓글로 와요
-- 더 쉽게: **Settings → Pages → Branch `main` / `/docs`** 저장 → `https://<내아이디>.github.io/ai-secretary/` 를 홈 화면에 추가 (오더 입력 + 최근 결과)
+- 더 쉽게: **Settings → Pages → Branch `main` / `/docs`** 저장 → `https://gogonaver12-bot.github.io/test12/` 를 홈 화면에 추가 (오더 입력 + 최근 결과)
 
 ### 2) 내 PC 앱
 - 윈도우: 폴더에서 `run_windows.bat` 더블클릭 → 브라우저에 앱이 열려요
