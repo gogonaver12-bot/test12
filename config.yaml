@@ -1,0 +1,29 @@
+# ── AI 비서 설정 (여기만 고치면 동작이 바뀜) ──
+ai:
+  order: [gemini, groq, cerebras, openrouter, mistral, deepseek, openai, anthropic, ollama]  # 앞에서부터 시도 (무료 먼저)
+  daily_usd: 1.0           # 하루 유료 AI 비용 상한 — 넘으면 무료 AI만 사용
+
+# 키(환경변수)만 넣으면 자동 연결. 새 AI는 OpenAI 호환이면 한 줄 추가로 끝.
+# model 을 비우면 목록에서 prefer 키워드로 자동 선택 (모델 단종 대비) · price: [입력, 출력] USD/1M 토큰(장부용 추정)
+providers:
+  gemini:     {base: "https://generativelanguage.googleapis.com/v1beta/openai", key: GEMINI_API_KEY, free: true, prefer: [flash-lite, flash], note: "aistudio.google.com/apikey 무료"}
+  groq:       {base: "https://api.groq.com/openai/v1", key: GROQ_API_KEY, free: true, prefer: [gpt-oss-120b, llama-3.3-70b], note: "console.groq.com 무료"}
+  cerebras:   {base: "https://api.cerebras.ai/v1", key: CEREBRAS_API_KEY, free: true, prefer: [gpt-oss, llama], note: "cloud.cerebras.ai 무료"}
+  openrouter: {base: "https://openrouter.ai/api/v1", key: OPENROUTER_API_KEY, free: true, model_filter: ":free", prefer: [deepseek, qwen, llama], note: "무료 모델 여러 개"}
+  mistral:    {base: "https://api.mistral.ai/v1", key: MISTRAL_API_KEY, free: true, prefer: [mistral-small], note: "console.mistral.ai 무료 체험"}
+  deepseek:   {base: "https://api.deepseek.com", key: DEEPSEEK_API_KEY, model: deepseek-chat, price: [0.3, 1.2], note: "저렴"}
+  openai:     {base: "https://api.openai.com/v1", key: OPENAI_API_KEY, prefer: [mini], price: [0.4, 1.6], note: "ChatGPT API (이미지도)"}
+  anthropic:  {key: ANTHROPIC_API_KEY, model: claude-haiku-5-5, price: [0.1, 0.5], note: "Claude (마지막 보루)"}
+  ollama:     {base: "http://localhost:11434/v1", free: true, prefer: [qwen, llama, gemma], note: "내 PC 무료 실행 (OLLAMA=1)"}
+
+bisa:
+  slides: 10               # PPT 본문 기본 장수 (오더에 "15장"이라 쓰면 그 수)
+  lecture_images: 3        # 강의 PPT에 넣을 AI 이미지 수 (0 = 끔 · 오더에 "이미지 없이"도 가능)
+  theme: 파랑              # 파랑·초록·주황·회색·보라
+  pass_score: 75           # 자가 검수 통과 점수 — 미달이면 문제를 피드백 삼아 스스로 다시 만듦
+  retry_rounds: 2          # 자가 수정 최대 횟수 (토큰 아끼려면 1)
+  image_model: gpt-image-1 # OPENAI_API_KEY 있을 때 이미지 모델
+
+# 다른 세션·저장소에서 스킬·프롬프트·팀원 가져오기 (python -m bisa sessions) — 공개 저장소 주소, 비공개는 PC에서 로그인 상태로
+sources:
+  link: https://github.com/gogonaver12-bot/link.git

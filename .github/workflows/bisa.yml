@@ -1,0 +1,85 @@
+name: ai-secretary
+run-name: "🤵 ${{ github.event.inputs.order || github.event.issue.title || '매일 자가 업그레이드' }}"
+# 오더 넣는 법 ① 이슈 제목 "비서: 인공지능 윤리 강의 PPT 10장" (저장소 주인·협업자만) → 결과 링크가 댓글로
+#            ② Actions → ai-secretary → Run workflow → 오더 입력   ③ 매일 새벽 자동: 교훈 정리·에러 점검·팀원 업그레이드
+on:
+  workflow_dispatch:
+    inputs:
+      order:
+        description: '오더 (예: 인공지능 윤리 강의 PPT 10장 / 광합성 조사자료 정리 / 벚꽃 사진 2장 / feedback "글씨 크게" / upgrade / sessions)'
+        required: true
+  issues:
+    types: [opened]
+  schedule:
+    - cron: "17 19 * * *"   # 매일 04:17 KST
+
+permissions: { contents: write, issues: write }
+concurrency: { group: bisa, cancel-in-progress: false }
+
+jobs:
+  run:
+    if: >-
+      github.event_name != 'issues' ||
+      (startsWith(github.event.issue.title, '비서') &&
+       contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.issue.author_association))
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -r requirements.txt
+      - name: 오더 실행
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          CEREBRAS_API_KEY: ${{ secrets.CEREBRAS_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          POLLINATIONS_TOKEN: ${{ secrets.POLLINATIONS_TOKEN }}
+          GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+          GOOGLE_CSE_ID: ${{ secrets.GOOGLE_CSE_ID }}
+          NAVER_CLIENT_ID: ${{ secrets.NAVER_CLIENT_ID }}
+          NAVER_CLIENT_SECRET: ${{ secrets.NAVER_CLIENT_SECRET }}
+          PYTHONUNBUFFERED: "1"
+          EVENT: ${{ github.event_name }}
+          ORDER_INPUT: ${{ github.event.inputs.order }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+        run: |
+          set -o pipefail
+          if [ "$EVENT" = "schedule" ]; then ORDER="upgrade"
+          elif [ -n "$ORDER_INPUT" ]; then ORDER="$ORDER_INPUT"
+          else ORDER="$(printf '%s %s' "${ISSUE_TITLE#비서}" "${ISSUE_BODY:-}" | tr '\r\n' '  ' | sed -e 's/^[[:space:]:：]*//' -e 's/[[:space:]]*$//')"; fi
+          python -m bisa "$ORDER" 2>&1 | tee out.txt | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: 결과 저장 (커밋)
+        if: always()
+        run: |
+          git config user.name "ai-secretary"
+          git config user.email "ai-secretary@users.noreply.github.com"
+          git add -A -- data output reports agents skills plugins 2>/dev/null || true
+          git diff --cached --quiet || git commit -qm "비서: $(date -u +%F) 결과"
+          for i in 1 2 3; do git pull --rebase -X theirs -q && git push -q && break || { git rebase --abort 2>/dev/null; sleep 5; }; done
+      - name: 이슈에 결과 댓글
+        if: always() && github.event_name == 'issues'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUM: ${{ github.event.issue.number }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          TREE_URL: ${{ github.server_url }}/${{ github.repository }}/tree/${{ github.event.repository.default_branch }}
+        run: |
+          OUT=$(python -c 'import json;print(json.load(open("data/last.json")).get("out",""))' 2>/dev/null || true)
+          { echo "### 🤵 비서 결과"; echo '```'; tail -c 3000 out.txt 2>/dev/null || echo "(출력 없음)"; echo '```'
+            [ -n "$OUT" ] && echo "📁 파일 (PPT·이미지·대본·조사자료): $TREE_URL/$OUT"
+            echo "🔧 실행 기록: $RUN_URL"
+            echo; echo "고칠 점이 있으면 새 이슈 제목을 \`비서: feedback \"고칠 점\"\` 으로 쓰면 반영해 다시 만들어요."; } > comment.md
+          gh issue comment "$NUM" --body-file comment.md
+          gh issue close "$NUM" || true
+      - name: 테스트 (코드 고장 감시)
+        if: github.event_name == 'schedule'
+        run: pip install -q pytest && python -m pytest -q

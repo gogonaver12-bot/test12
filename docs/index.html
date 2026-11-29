@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 비서</title><meta name="theme-color" content="#1F4E79">
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#1d2433;--sub:#667085;--line:#e4e7ec;--acc:#2e6bd8}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1420;--card:#171e2d;--ink:#e8ecf4;--sub:#98a2b3;--line:#283246;--acc:#6ea0ff}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,sans-serif}
+main{max-width:720px;margin:0 auto;padding:20px 16px 60px}h1{font-size:22px;margin:0}.sub{color:var(--sub);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px}
+textarea{width:100%;min-height:80px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
+button{border:0;border-radius:10px;padding:12px 16px;font:inherit;font-weight:600;background:var(--acc);color:#fff;width:100%;margin-top:10px}
+.chip{display:inline-block;margin:6px 6px 0 0;padding:5px 10px;border:1px solid var(--line);border-radius:99px;font-size:13px;color:var(--acc);cursor:pointer}
+.job{border-top:1px solid var(--line);padding:10px 0;font-size:14px}.job:first-child{border-top:0}a{color:var(--acc)}.mini{font-size:12px;color:var(--sub)}
+</style></head><body><main>
+<h1>🤵 AI 비서</h1><div class="sub">오더를 보내면 깃허브가 대신 일하고, 결과 링크가 이슈 댓글로 와요 (1~5분).</div>
+<div class="card"><textarea id="o" placeholder="예) 중학생 대상 광합성 강의 PPT 8장 만들어줘"></textarea>
+<div id="chips"></div><button onclick="go()">오더 보내기</button>
+<div class="mini" style="margin-top:8px">버튼을 누르면 깃허브 이슈 화면이 열려요 → 초록색 <b>Create</b>만 누르면 끝.</div></div>
+<div class="card"><b>최근 결과</b><div id="list" class="mini">불러오는 중…</div></div>
+</main><script>
+const owner=location.hostname.split(".")[0], repo=location.pathname.split("/")[1]||"ai-secretary";
+const base=`https://github.com/${owner}/${repo}`;
+const ex=["인공지능 윤리 강의 PPT 10장","광합성 강의 조사자료 정리","벚꽃길 사진 2장",'feedback "글씨 더 크게"'];
+chips.innerHTML=ex.map(e=>`<span class="chip" onclick='o.value=${JSON.stringify(e)}'>${e.replace(/</g,"&lt;")}</span>`).join("");
+function go(){const t=o.value.trim();if(!t)return;location.href=`${base}/issues/new?title=${encodeURIComponent("비서: "+t)}`}
+const esc=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+fetch(`https://raw.githubusercontent.com/${owner}/${repo}/main/reports/index.json?t=${Date.now()}`).then(r=>r.ok?r.json():Promise.reject())
+.then(rows=>{list.innerHTML=rows.slice(0,15).map(r=>`<div class="job"><b>${esc(r.name)}</b> ${esc(r.order)}${r.score!=null?` · ${r.score}점`:""}<br>`+
+ (r.files||[]).slice(0,4).map(f=>`<a href="${base}/blob/main/${encodeURI(f)}">📄 ${esc(f.split("/").pop())}</a>`).join(" · ")+`</div>`).join("")||"아직 없음"})
+.catch(()=>{list.innerHTML=`<a href="${base}/tree/main/output">결과 폴더 열기</a> (비공개 저장소는 깃허브 로그인 필요)`});
+</script></body></html>
