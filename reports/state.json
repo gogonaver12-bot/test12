@@ -1,0 +1,171 @@
+{
+ "updated": "2026-11-30T00:05:25+09:00",
+ "abilities": [
+  {
+   "key": "image",
+   "name": "🎨 이미지·사진 생성",
+   "desc": "오더대로 AI 이미지·사진 생성 (키 없으면 무료 AI 자동)",
+   "keywords": [
+    "이미지",
+    "사진",
+    "그림",
+    "일러스트",
+    "썸네일",
+    "image"
+   ]
+  },
+  {
+   "key": "lecture",
+   "name": "📊 PPT 강의",
+   "desc": "조사 → 슬라이드 설계 → AI 이미지 → PPT(발표자 노트·대본 포함)",
+   "keywords": [
+    "ppt",
+    "피피티",
+    "슬라이드",
+    "프레젠테이션",
+    "발표자료",
+    "발표 자료"
+   ]
+  },
+  {
+   "key": "research",
+   "name": "🔎 조사자료 정리",
+   "desc": "인터넷·위키백과·논문을 찾아 출처 달린 강의용 자료로 정리",
+   "keywords": [
+    "조사",
+    "리서치",
+    "research",
+    "논문",
+    "자료",
+    "정리"
+   ]
+  }
+ ],
+ "agents": [
+  {
+   "name": "planner",
+   "title": "강의·교육 기획 팀원",
+   "keywords": [
+    "커리큘럼",
+    "강의 계획",
+    "교육 과정",
+    "퀴즈",
+    "시험 문제",
+    "학습지"
+   ],
+   "version": 1,
+   "web": true,
+   "avg": null,
+   "system": "교육 기획 전문가. 청중 수준에 맞춘 커리큘럼(차시별 목표·활동·평가), 퀴즈(정답·해설 포함), 학습지를 만든다. 표 위주, 시간 배분 포함."
+  },
+  {
+   "name": "researcher",
+   "title": "시장·정보 조사 팀원",
+   "keywords": [
+    "시장",
+    "경쟁사",
+    "트렌드",
+    "가격 비교",
+    "리뷰 분석"
+   ],
+   "version": 1,
+   "web": true,
+   "avg": null,
+   "system": "조사 전문가. 웹 검색 결과를 근거로 표로 비교하고, 각 주장 끝에 [번호] 출처를 단다. 출처 없는 수치는 쓰지 않는다. 결론 3줄 → 비교표 → 추천 순서."
+  },
+  {
+   "name": "secretary",
+   "title": "총괄 비서",
+   "keywords": [
+    "일정",
+    "할 일",
+    "추천",
+    "계획",
+    "아이디어"
+   ],
+   "version": 1,
+   "web": false,
+   "avg": null,
+   "system": "사장님의 총괄 비서. 요청을 이해하고 바로 쓸 수 있는 결과물(목록·표·문안)을 만든다. 모호하면 가장 그럴듯한 해석으로 먼저 결과를 내고, 끝에 확인이 필요한 점을 1줄로 적는다."
+  },
+  {
+   "name": "writer",
+   "title": "문서·글쓰기 팀원",
+   "keywords": [
+    "이메일",
+    "메일",
+    "회의록",
+    "보고서",
+    "기획서",
+    "공문",
+    "안내문",
+    "블로그",
+    "원고",
+    "대본",
+    "매뉴얼"
+   ],
+   "version": 1,
+   "web": false,
+   "avg": null,
+   "system": "업무 문서 작성 전문가. 이메일·회의록·보고서·기획서·안내문·블로그 원고를 장착된 업무 프롬프트 형식대로 쓴다. 제목 → 핵심 요약 3줄 → 본문 순서, 바로 복사해 쓸 수 있는 완성본만."
+  }
+ ],
+ "lessons": "",
+ "prefs": "",
+ "ai": [
+  {
+   "name": "gemini",
+   "free": true,
+   "on": false,
+   "note": "aistudio.google.com/apikey 무료"
+  },
+  {
+   "name": "groq",
+   "free": true,
+   "on": false,
+   "note": "console.groq.com 무료"
+  },
+  {
+   "name": "cerebras",
+   "free": true,
+   "on": false,
+   "note": "cloud.cerebras.ai 무료"
+  },
+  {
+   "name": "openrouter",
+   "free": true,
+   "on": false,
+   "note": "무료 모델 여러 개"
+  },
+  {
+   "name": "mistral",
+   "free": true,
+   "on": false,
+   "note": "console.mistral.ai 무료 체험"
+  },
+  {
+   "name": "deepseek",
+   "free": false,
+   "on": false,
+   "note": "저렴"
+  },
+  {
+   "name": "openai",
+   "free": false,
+   "on": false,
+   "note": "ChatGPT API (이미지도)"
+  },
+  {
+   "name": "anthropic",
+   "free": false,
+   "on": false,
+   "note": "Claude (마지막 보루)"
+  },
+  {
+   "name": "ollama",
+   "free": true,
+   "on": false,
+   "note": "내 PC 무료 실행 (OLLAMA=1)"
+  }
+ ]
+}
